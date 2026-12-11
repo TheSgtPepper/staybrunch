@@ -1,6 +1,6 @@
-@font-face{font-family:"Fraunces";src:url(/staybrunch/fonts/Fraunces.woff2) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
-@font-face{font-family:"Fraunces";src:url(/staybrunch/fonts/Fraunces-Italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"DM Sans";src:url(/staybrunch/fonts/DMSans.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(/fonts/Fraunces.woff2) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(/fonts/Fraunces-Italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(/fonts/DMSans.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
 :root{--cream:#fbf6ef;--sand:#f3e9dc;--ink:#2a2420;--muted:#6f6359;--green:#1f3a33;--green2:#2c4f45;--pink:#e6007e;--pink2:#c4006b;--brick:#a5523a;--line:#e5d9c9;--r:18px;--serif:"Fraunces",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,Segoe UI,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}

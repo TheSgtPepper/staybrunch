@@ -9,7 +9,7 @@ LAUNCH SWITCH: flip LIVE_MODE to True on launch day. That single change:
 While LIVE_MODE is False the site is a noindex preview at
 https://thesgtpepper.github.io/staybrunch/ with NO CNAME file.
 """
-LIVE_MODE = False  # <-- the 1-line launch switch
+LIVE_MODE = True  # <-- the 1-line launch switch
 
 import html, json, os, shutil
 from pathlib import Path
