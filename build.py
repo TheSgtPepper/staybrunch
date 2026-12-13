@@ -188,7 +188,7 @@ def llms_txt():
 - [Bucci's Italian Scratch Kitchen]({BUCCIS}): scratch-made Italian restaurant, 320 W. Center St.
 - [Passenger & Rail Co.](https://www.passengerandrail.com/): music, spirits and games in the historic trolley station
 - [SANTA, PLEASE!](https://www.santaplz.com/): holiday kids' event
-- [The Brickyard on Main](https://brickyardonmain.com/) and [Urban501](https://urban501.com/): wedding and event venues
+- [The Brickyard on Main](https://brickyardonmain.com/) (up to 225 guests) and [Urban501](https://urban501.com/) (320 W Center St., up to 125 guests): wedding and event venues
 """
 
 E = html.escape
