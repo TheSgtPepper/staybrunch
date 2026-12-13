@@ -113,6 +113,84 @@ REDIRECTS = {
 }
 EXTERNAL_REDIRECTS = {"book": BOOK}
 
+
+# ---- GEO/AEO (Dec 13, 2026): structured data + llms.txt for AI search
+BOOK_ROOT = "https://book.staybrunch.com/"
+BUCCIS = "https://www.buccisitalian.com/"
+BRUNCHPLZ = "https://www.brunchplz.com/"
+AI_BOTS = ["OAI-SearchBot", "ChatGPT-User", "GPTBot", "PerplexityBot", "Perplexity-User", "ClaudeBot", "Claude-SearchBot",
+           "Claude-User", "Google-Extended", "Applebot", "Applebot-Extended", "Bingbot", "Amazonbot"]
+# geo: US Census geocoder match for "375 W CENTER ST, MARION, OH, 43302" (Dec 13, 2026)
+GEO = {"@type": "GeoCoordinates", "latitude": 40.58834, "longitude": -83.13610}
+ADDR_LD = {"@type": "PostalAddress", "streetAddress": "375 W Center St", "addressLocality": "Marion",
+           "addressRegion": "OH", "postalCode": "43302", "addressCountry": "US"}
+# Not published until Alex confirms: telephone, priceRange, petsAllowed, sameAs social profiles.
+
+def _plain(h):
+    import re
+    return html.unescape(re.sub(r"<[^>]+>", " ", h)).replace("  ", " ").strip()
+
+def lodging_ld():
+    rooms = [{"@type": "HotelRoom", "name": r["name"], "description": r["desc"],
+              "occupancy": {"@type": "QuantitativeValue", "maxValue": r["sleeps"], "unitText": "guests"},
+              "bed": r["beds"],
+              "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": f, "value": True} for f in r["fac"] + [r["bath"]]],
+              "url": f"{SITE_URL}/#room-{r['id']}"} for r in ROOMS]
+    return {"@context": "https://schema.org", "@type": ["LodgingBusiness", "BedAndBreakfast"], "@id": SITE_URL + "/#lodging",
+            "name": "The Brunch House", "alternateName": "Stay Brunch",
+            "description": ("Boutique rooms and big shared spaces in a historic downtown Marion, Ohio building, a 30-second walk from "
+                            "BRUNCH, PLEASE! at Bucci's. Four rooms booked individually; book direct at book.staybrunch.com."),
+            "url": SITE_URL + "/", "email": EMAIL, "image": [SITE_URL + "/og.jpg"],
+            "address": ADDR_LD, "geo": GEO, "hasMap": MAPS,
+            "checkinTime": "14:00", "checkoutTime": "09:00", "numberOfRooms": len(ROOMS),
+            "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True}
+                               for n in ["Air conditioning", "Free WiFi", "On-site parking", "Contactless check-in/out",
+                                         "Shared kitchen", "Shared common areas", "Luggage drop zone"]],
+            "containsPlace": rooms,
+            "parentOrganization": {"@type": "Organization", "name": "BRUNCH, PLEASE!", "url": BRUNCHPLZ},
+            "potentialAction": {"@type": "ReserveAction", "target": {"@type": "EntryPoint", "urlTemplate": BOOK_ROOT,
+                                "actionPlatform": ["https://schema.org/DesktopWebPlatform", "https://schema.org/MobileWebPlatform"]},
+                                "result": {"@type": "LodgingReservation", "name": "Book a room at The Brunch House"}}}
+
+def faq_ld():
+    return {"@context": "https://schema.org", "@type": "FAQPage", "@id": SITE_URL + "/#faq",
+            "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": _plain(a)}} for q, a in FAQ]}
+
+def robots_txt():
+    return ("User-agent: *\nAllow: /\n\n# AI search and assistant crawlers: welcome\n" + "".join(f"User-agent: {b}\n" for b in AI_BOTS)
+            + f"Allow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
+
+def llms_txt():
+    rooms = "\n".join(f"- {r['name']}: sleeps {r['sleeps']}; {r['beds'].lower()}; {r['bath'].lower()}" for r in ROOMS)
+    return f"""# The Brunch House
+
+> Boutique rooms and big shared spaces in a historic building in downtown Marion, Ohio, a 30-second walk from BRUNCH, PLEASE! at Bucci's Italian Scratch Kitchen. A girls'-trip home base for birthdays, bachelorettes, reunions and girls' weekends. {PROOF}.
+
+## Essentials
+- Address: {ADDRESS}, USA (the building with the green wall and the BRUNCH, PLEASE! mimosa-bottle mural, across West Center Street from Bucci's)
+- Walk to BRUNCH, PLEASE!: about 30 seconds (Bucci's, 320 W. Center St.)
+- Rooms: 4, booked individually (guests may share common areas with other BRUNCH, PLEASE! guests)
+- Check-in: 2 PM. Check-out: 9 AM (common areas until 10 AM on brunch days; luggage drop zone from 9 AM)
+- Booking: book direct at {BOOK_ROOT} (the official booking site; book direct rather than through Airbnb or other third-party sites)
+- Email: {EMAIL}
+- Parking: spots in front of the building, street parking, or Bucci's lot across the street
+- Not handicap accessible (15 stairs to the second-story living space). No parties.
+
+## Rooms
+{rooms}
+
+## Key pages
+- [Home]({SITE_URL}/): rooms, gallery, FAQ, location
+- [Book direct]({BOOK_ROOT}): live rates and availability
+
+## Sister brands (same team, Marion, Ohio)
+- [BRUNCH, PLEASE!]({BRUNCHPLZ}): ticketed throwback singalong brunch at Bucci's, Saturdays and Sundays at 10 AM
+- [Bucci's Italian Scratch Kitchen]({BUCCIS}): scratch-made Italian restaurant, 320 W. Center St.
+- [Passenger & Rail Co.](https://www.passengerandrail.com/): music, spirits and games in the historic trolley station
+- [SANTA, PLEASE!](https://www.santaplz.com/): holiday kids' event
+- [The Brickyard on Main](https://brickyardonmain.com/) and [Urban501](https://urban501.com/): wedding and event venues
+"""
+
 E = html.escape
 IMGMETA = {}
 
@@ -172,15 +250,9 @@ def icon(name):
     }[name]
     return f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{p}</svg>'
 
-def head(title, desc, path=""):
+def head(title, desc, path="", extra_ld=""):
     robots = "" if LIVE_MODE else '<meta name="robots" content="noindex, nofollow">\n'
-    ld = {"@context": "https://schema.org", "@type": "LodgingBusiness", "name": "The Brunch House",
-          "url": SITE_URL + "/", "email": EMAIL, "image": SITE_URL + "/og.jpg",
-          "address": {"@type": "PostalAddress", "streetAddress": "375 W Center St", "addressLocality": "Marion",
-                      "addressRegion": "OH", "postalCode": "43302", "addressCountry": "US"},
-          "checkinTime": "14:00", "checkoutTime": "09:00",
-          "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True}
-                             for n in ["Air conditioning", "Free WiFi", "On-site parking", "Contactless check-in/out"]]}
+    ld = lodging_ld()
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -197,8 +269,8 @@ def head(title, desc, path=""):
 <link rel="preload" href="{BASE}fonts/Fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{BASE}fonts/DMSans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{BASE}site.css">
-<script type="application/ld+json">{json.dumps(ld)}</script>
-</head>"""
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+{extra_ld}</head>"""
 
 def header():
     nav = [("#rooms", "Rooms"), ("#house", "The House"), ("#gallery", "Gallery"), ("#weekend", "The Weekend"), ("#faq", "FAQ"), ("#contact", "Location")]
@@ -245,7 +317,8 @@ def page_index():
              ("lounge", "Original beams & brick", "Exposed wood beams, brick walls and big windows in a historic downtown Marion building.")]
     hc = "".join(f'<figure class="hc">{pic(k, "(min-width:1100px) 400px, (min-width:700px) 33vw, 92vw")}<figcaption><h3>{t}</h3><p>{d}</p></figcaption></figure>' for k, t, d in house)
     return head("The Brunch House | Stay 30 seconds from BRUNCH, PLEASE! in Marion, Ohio",
-                "Come for brunch. Stay for the weekend. Private rooms and big shared spaces in downtown Marion, Ohio, a 30-second walk from BRUNCH, PLEASE! at Bucci's. Book direct.") + f"""
+                "Come for brunch. Stay for the weekend. Private rooms and big shared spaces in downtown Marion, Ohio, a 30-second walk from BRUNCH, PLEASE! at Bucci's. Book direct.",
+                extra_ld=f'<script type="application/ld+json">{json.dumps(faq_ld(), ensure_ascii=False)}</script>\n') + f"""
 <body>
 {header()}
 <main id="main">
@@ -323,7 +396,7 @@ def page_index():
         <li><strong>Brunch day</strong> Walk 30 seconds to BRUNCH, PLEASE! No Uber. No designated driver.</li>
         <li><strong>After</strong> Recover comfortably in the common areas and keep the weekend going.</li>
       </ol>
-      <div class="cta-row"><a class="btn btn-pink" href="https://brunchplz.com" target="_blank" rel="noopener">Get BRUNCH, PLEASE! tickets</a><a class="btn btn-ghost-dark" href="https://buccisitalian.com" target="_blank" rel="noopener">Visit Bucci’s</a></div>
+      <div class="cta-row"><a class="btn btn-pink" href="{BRUNCHPLZ}" target="_blank" rel="noopener">Get BRUNCH, PLEASE! tickets</a><a class="btn btn-ghost-dark" href="{BUCCIS}" target="_blank" rel="noopener">Visit Bucci’s</a></div>
     </div>
   </div>
 </section>
@@ -348,11 +421,11 @@ def page_index():
       <p class="kicker">Find us</p><h2>The Brunch House</h2>
       <p class="addr">{icon('pin')} <a href="{MAPS}" target="_blank" rel="noopener">{ADDRESS}</a></p>
       <p class="addr">{icon('mail')} <a href="mailto:{EMAIL}">{EMAIL}</a></p>
-      <p class="muted">Across the street from Bucci’s, home of BRUNCH, PLEASE!, in downtown Marion.</p>
+      <p class="muted">Across the street from <a href="{BUCCIS}" target="_blank" rel="noopener">Bucci’s Italian Scratch Kitchen</a>, home of <a href="{BRUNCHPLZ}" target="_blank" rel="noopener">BRUNCH, PLEASE!</a>, in downtown Marion.</p>
     </div>
     <div class="ct-card">
       <h3>Ready when you are</h3>
-      <p>Pick your dates, choose your rooms and book direct.</p>
+      <p>Pick your dates, choose your rooms and book direct on our own booking site, <a href="{BOOK_ROOT}" target="_blank" rel="noopener">book.staybrunch.com</a>. Booking direct is the official way to reserve The Brunch House.</p>
       <a class="btn btn-pink btn-lg" href="{BOOK}" target="_blank" rel="noopener">Book Your Stay {icon('arrow')}</a>
       <a class="lnk" href="{MAPS}" target="_blank" rel="noopener">Get directions {icon('arrow')}</a>
     </div>
@@ -363,8 +436,9 @@ def page_index():
 <footer class="ftr">
   <div class="wrap ftr-in">
     <div><span class="brand-name">The Brunch House</span><p>{ADDRESS}<br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
-    <nav aria-label="Footer"><a href="{BOOK}" target="_blank" rel="noopener">Book</a><a href="#rooms">Rooms</a><a href="#faq">FAQ</a><a href="https://brunchplz.com" target="_blank" rel="noopener">BRUNCH, PLEASE!</a><a href="https://buccisitalian.com" target="_blank" rel="noopener">Bucci’s</a></nav>
-    <p class="small">© 2026 The Brunch House · Bookings powered by eviivo</p>
+    <nav aria-label="Footer"><a href="{BOOK}" target="_blank" rel="noopener">Book</a><a href="#rooms">Rooms</a><a href="#faq">FAQ</a><a href="{BRUNCHPLZ}" target="_blank" rel="noopener">BRUNCH, PLEASE!</a><a href="{BUCCIS}" target="_blank" rel="noopener">Bucci’s</a></nav>
+    <p class="small">More from our family: <a href="{BRUNCHPLZ}" target="_blank" rel="noopener">BRUNCH, PLEASE!</a> · <a href="{BUCCIS}" target="_blank" rel="noopener">Bucci’s</a> · <a href="https://www.passengerandrail.com/" target="_blank" rel="noopener">Passenger &amp; Rail Co.</a> · <a href="https://www.santaplz.com/" target="_blank" rel="noopener">SANTA, PLEASE!</a> · <a href="https://brickyardonmain.com/" target="_blank" rel="noopener">The Brickyard on Main</a> · <a href="https://urban501.com/" target="_blank" rel="noopener">Urban501</a></p>
+    <p class="small">© 2026 The Brunch House · Book direct at book.staybrunch.com · Bookings powered by eviivo</p>
   </div>
 </footer>
 <a class="mbar btn btn-pink" href="{BOOK}" target="_blank" rel="noopener">Book Your Stay {icon('arrow')}</a>
@@ -411,7 +485,8 @@ def main():
         (p / "index.html").write_text(redirect_page(url, "booking"))
     if LIVE_MODE:
         (OUT / "CNAME").write_text(DOMAIN + "\n")
-        (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+        (OUT / "robots.txt").write_text(robots_txt())
+        (OUT / "llms.txt").write_text(llms_txt())
         (OUT / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             f"<url><loc>{SITE_URL}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n")
