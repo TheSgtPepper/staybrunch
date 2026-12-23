@@ -20,6 +20,7 @@ SRC, OUT = ROOT / "src", ROOT / "prod"
 DOMAIN = "www.staybrunch.com"
 SITE_URL = f"https://{DOMAIN}" if LIVE_MODE else "https://thesgtpepper.github.io/staybrunch"
 BASE = "/" if LIVE_MODE else "/staybrunch/"
+NAVBASE = BASE  # legal pages set this to BASE so section links return to the home page
 
 # ---- Real booking links (captured from live staybrunch.com + book.staybrunch.com, Dec 10 2026)
 BOOK = "https://book.staybrunch.com/en-US/rooms"          # eviivo instant web (live site used https://book.staybrunch.com)
@@ -28,6 +29,8 @@ BOOK_CONTACT = "https://book.staybrunch.com/en-US/contact-us"
 PARTNER = ("https://bookdirect.myplacehotels.com/?chain=19777&hotel=31038&level=hotel&locale=en-US"
            "&currency=USD&productcurrency=USD&promo=BRICKYARD&rooms=1&adult=1&child=0")
 EMAIL = "hello@brunchplz.com"
+PHONE = "740-661-0042"  # verified on the eviivo booking page (book.staybrunch.com)
+PHONE_TEL = "+17406610042"
 ADDRESS = "375 W Center St, Marion, OH 43302"
 MAPS = "https://www.google.com/maps/search/?api=1&query=375+W+Center+St+Marion+OH+43302"
 PROOF = "From the team behind BRUNCH, PLEASE!: 15,000+ guests from 47 states and 5 countries"
@@ -245,7 +248,8 @@ def icon(name):
      "key": '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3m-5-1 2 2"/>',
      "pin": '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
      "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-     "arrow": '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+     "phone": '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    "arrow": '<path d="M5 12h14m-6-6 6 6-6 6"/>',
      "car": '<path d="M5 17h14M5 17v2m14-2v2M4 13l2-5h12l2 5v4H4z"/><circle cx="8" cy="15" r=".5"/><circle cx="16" cy="15" r=".5"/>',
     }[name]
     return f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{p}</svg>'
@@ -274,7 +278,7 @@ def head(title, desc, path="", extra_ld=""):
 
 def header():
     nav = [("#rooms", "Rooms"), ("#house", "The House"), ("#gallery", "Gallery"), ("#weekend", "The Weekend"), ("#faq", "FAQ"), ("#contact", "Location")]
-    links = "".join(f'<a href="{BASE}{h}">{t}</a>' for h, t in nav)
+    links = "".join(f'<a href="{NAVBASE}{h}">{t}</a>' for h, t in nav)
     return f"""<a class="skip" href="#main">Skip to content</a>
 <header class="hdr" id="top">
   <div class="hdr-in">
@@ -321,7 +325,7 @@ def page_index():
                 extra_ld=f'<script type="application/ld+json">{json.dumps(faq_ld(), ensure_ascii=False)}</script>\n') + f"""
 <body>
 {header()}
-<main id="main">
+<main id="main" tabindex="-1">
 <section class="hero">
   <div class="hero-img">{pic("great-room", "100vw", eager=True)}</div>
   <div class="hero-in">
@@ -421,6 +425,7 @@ def page_index():
       <p class="kicker">Find us</p><h2>The Brunch House</h2>
       <p class="addr">{icon('pin')} <a href="{MAPS}" target="_blank" rel="noopener">{ADDRESS}</a></p>
       <p class="addr">{icon('mail')} <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+      <p class="addr">{icon('phone')} <a href="tel:{PHONE_TEL}">{PHONE}</a></p>
       <p class="muted">Across the street from <a href="{BUCCIS}" target="_blank" rel="noopener">Bucci’s Italian Scratch Kitchen</a>, home of <a href="{BRUNCHPLZ}" target="_blank" rel="noopener">BRUNCH, PLEASE!</a>, in downtown Marion.</p>
     </div>
     <div class="ct-card">
@@ -429,19 +434,20 @@ def page_index():
       <a class="btn btn-pink btn-lg" href="{BOOK}" target="_blank" rel="noopener">Book Your Stay {icon('arrow')}</a>
       <a class="lnk" href="{MAPS}" target="_blank" rel="noopener">Get directions {icon('arrow')}</a>
     </div>
+      <p class="cxl-note"><strong>Cancellation &amp; refunds:</strong> the cancellation and refund policy for your stay is the one shown for your dates and rooms during checkout on <a href="{BOOK_ROOT}" target="_blank" rel="noopener">book.staybrunch.com</a>, and it appears on your booking confirmation. Questions before you book? Call <a href="tel:{PHONE_TEL}">{PHONE}</a> or email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
   </div>
 </section>
 </main>
 
 <footer class="ftr">
   <div class="wrap ftr-in">
-    <div><span class="brand-name">The Brunch House</span><p>{ADDRESS}<br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
-    <nav aria-label="Footer"><a href="{BOOK}" target="_blank" rel="noopener">Book</a><a href="#rooms">Rooms</a><a href="#faq">FAQ</a><a href="{BRUNCHPLZ}" target="_blank" rel="noopener">BRUNCH, PLEASE!</a><a href="{BUCCIS}" target="_blank" rel="noopener">Bucci’s</a></nav>
+    <div><span class="brand-name">The Brunch House</span><p>{ADDRESS}<br><a href="tel:{PHONE_TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+    <nav aria-label="Footer"><a href="{BOOK}" target="_blank" rel="noopener">Book</a><a href="{NAVBASE}#rooms">Rooms</a><a href="{NAVBASE}#faq">FAQ</a><a href="{BRUNCHPLZ}" target="_blank" rel="noopener">BRUNCH, PLEASE!</a><a href="{BUCCIS}" target="_blank" rel="noopener">Bucci’s</a></nav>
     <p class="small">More from our family: <a href="{BRUNCHPLZ}" target="_blank" rel="noopener">BRUNCH, PLEASE!</a> · <a href="{BUCCIS}" target="_blank" rel="noopener">Bucci’s</a> · <a href="https://www.passengerandrail.com/" target="_blank" rel="noopener">Passenger &amp; Rail Co.</a> · <a href="https://www.santaplz.com/" target="_blank" rel="noopener">SANTA, PLEASE!</a> · <a href="https://brickyardonmain.com/" target="_blank" rel="noopener">The Brickyard on Main</a> · <a href="https://urban501.com/" target="_blank" rel="noopener">Urban501</a></p>
-    <p class="small">© 2026 The Brunch House · Book direct at book.staybrunch.com · Bookings powered by eviivo</p>
+    <p class="small">© 2026 The Brunch House · Book direct at book.staybrunch.com · Bookings powered by eviivo · <a href="{BASE}privacy/">Privacy Policy</a> · <a href="{BASE}terms/">Terms of Service</a></p>
   </div>
 </footer>
-<a class="mbar btn btn-pink" href="{BOOK}" target="_blank" rel="noopener">Book Your Stay {icon('arrow')}</a>
+<nav class="mbar-wrap" aria-label="Quick booking"><a class="mbar btn btn-pink" href="{BOOK}" target="_blank" rel="noopener">Book Your Stay {icon('arrow')}</a></nav>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
   <button class="lb-x" aria-label="Close">×</button><button class="lb-p" aria-label="Previous photo">‹</button>
@@ -450,6 +456,100 @@ def page_index():
 </div>
 <script src="{BASE}site.js" defer></script>
 </body></html>"""
+
+def page_legal(kind, canonical_path=None):
+    global NAVBASE
+    NAVBASE = BASE
+    is_priv = kind == "privacy"
+    title = ("Privacy Policy" if is_priv else "Terms of Service") + " | The Brunch House, Marion OH"
+    desc = ("How The Brunch House (staybrunch.com) and our eviivo booking site handle information and cookies."
+            if is_priv else "Terms for using staybrunch.com, the website of The Brunch House in Marion, Ohio.")
+    path = canonical_path or f"{kind}/"
+    if is_priv:
+        body = f"""
+  <p class="upd">Last updated December 23, 2026</p>
+  <p>This policy explains what information The Brunch House (“we,” “us”) collects through staybrunch.com and our booking site, book.staybrunch.com, how it is used, and the choices you have. The Brunch House is at {ADDRESS}.</p>
+
+  <h2>What staybrunch.com collects</h2>
+  <p>staybrunch.com is a simple website. It does not use Google Analytics or advertising trackers, it has no contact or signup forms, and it does not ask you to create an account. Like almost every website, our hosting provider (GitHub Pages) may keep standard server logs, such as IP address, browser type and the pages requested, to keep the site running and secure.</p>
+
+  <h2>Booking through eviivo</h2>
+  <p>“Book Your Stay” takes you to book.staybrunch.com, our booking site powered by eviivo. When you book, eviivo collects the information needed to manage your reservation, such as your name, contact details, stay dates, room selection and payment information, under its own terms and privacy policy.</p>
+
+  <h2>Cookies on the booking site</h2>
+  <p>The eviivo booking site uses cookies and similar technologies, including Google Analytics cookies (such as <code>_ga</code>), to understand how the booking site is used, and cookies needed for booking and for remembering your cookie choices. The booking site shows a cookie banner where you can accept or manage non-essential cookies.</p>
+
+  <h2>Contacting us</h2>
+  <p>If you email <a href="mailto:{EMAIL}">{EMAIL}</a> or call <a href="tel:{PHONE_TEL}">{PHONE}</a>, we use your contact details and message to reply to you and help with your stay.</p>
+
+  <h2>Links to other sites</h2>
+  <p>Our site links to sister businesses and other websites, including BRUNCH, PLEASE!, Bucci’s Italian Scratch Kitchen, Passenger &amp; Rail Co., SANTA, PLEASE! and Google Maps. Those sites have their own privacy practices.</p>
+
+  <h2>How we use and share information</h2>
+  <p>We use the information above to respond to you and manage bookings. We share it with service providers such as eviivo so they can do that work for us, and when the law requires it. We do not sell your personal information.</p>
+
+  <h2>Your choices</h2>
+  <p>To ask what information we hold about you, or to ask us to correct or delete it, email <a href="mailto:{EMAIL}">{EMAIL}</a> or call <a href="tel:{PHONE_TEL}">{PHONE}</a>. For information held about a booking, you can also contact us and we will work with our booking provider.</p>
+
+  <h2>Children</h2>
+  <p>This website is not directed to children under 13, and we do not knowingly collect personal information from them online.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>We may update this policy from time to time. The date at the top shows when it was last updated.</p>
+
+  <h2>Contact us</h2>
+  <p>The Brunch House<br>{ADDRESS}<br><a href="tel:{PHONE_TEL}">{PHONE}</a> · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+  <p>See also our <a href="{BASE}terms/">Terms of Service</a>.</p>"""
+    else:
+        body = f"""
+  <p class="upd">Last updated December 23, 2026</p>
+  <p>These terms apply to your use of staybrunch.com, the website of The Brunch House, {ADDRESS}. By using the site, you agree to these terms.</p>
+
+  <h2>Information on this site</h2>
+  <p>We work to keep room details, amenities, photos and other information accurate, but they can change without notice. Please contact us to confirm details before you book.</p>
+
+  <h2>Bookings, cancellations and refunds</h2>
+  <p>Reservations are made on our booking site, <a href="{BOOK_ROOT}" target="_blank" rel="noopener">book.staybrunch.com</a>, powered by eviivo. The rates, payment terms and the cancellation and refund policy that apply to your stay are the ones shown for your dates and rooms during checkout there, and they appear on your booking confirmation. eviivo’s own terms also apply to bookings made through that site.</p>
+
+  <h2>House rules</h2>
+  <p>House rules, including check-in details and our no-parties policy, are listed on the home page and confirmed with your booking.</p>
+
+  <h2>Our content</h2>
+  <p>The text, photos, logos and design on this site belong to The Brunch House or are used with permission. Please do not copy or reuse them for commercial purposes without our permission.</p>
+
+  <h2>Links to other websites</h2>
+  <p>We link to other websites, including our booking provider and sister businesses. We are not responsible for the content or practices of those sites.</p>
+
+  <h2>Using the site</h2>
+  <p>Please use the site lawfully and do not interfere with how it works.</p>
+
+  <h2>Disclaimer</h2>
+  <p>The site is provided “as is.” To the extent the law allows, The Brunch House is not liable for losses that come from using the site or from relying on information on it.</p>
+
+  <h2>Changes to these terms</h2>
+  <p>We may update these terms from time to time. The date at the top shows when they were last updated.</p>
+
+  <h2>Contact us</h2>
+  <p>The Brunch House<br>{ADDRESS}<br><a href="tel:{PHONE_TEL}">{PHONE}</a> · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+  <p>See also our <a href="{BASE}privacy/">Privacy Policy</a>.</p>"""
+    h1 = "Privacy Policy" if is_priv else "Terms of Service"
+    return head(title, desc, path) + f"""
+<body>{header()}
+<main id="main" class="legal wrap" tabindex="-1">
+  <p class="kicker">The Brunch House</p>
+  <h1>{h1}</h1>{body}
+</main>
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <div><span class="brand-name">The Brunch House</span><p>{ADDRESS}<br><a href="tel:{PHONE_TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+    <nav aria-label="Footer"><a href="{BOOK}" target="_blank" rel="noopener">Book</a><a href="{BASE}">Home</a><a href="{BASE}#rooms">Rooms</a><a href="{BASE}#faq">FAQ</a></nav>
+    <p class="small">© 2026 The Brunch House · Book direct at book.staybrunch.com · Bookings powered by eviivo · <a href="{BASE}privacy/">Privacy Policy</a> · <a href="{BASE}terms/">Terms of Service</a></p>
+  </div>
+</footer>
+<script src="{BASE}site.js" defer></script>
+</body></html>"""
+
+
 
 def redirect_page(target, label="The Brunch House"):
     t = E(target)
@@ -462,7 +562,7 @@ def redirect_page(target, label="The Brunch House"):
 
 def page_404():
     return head("Page not found | The Brunch House", "That page moved.", "404.html") + f"""
-<body>{header()}<main id="main" class="nf wrap"><p class="kicker">404</p><h1>That room doesn’t exist (yet).</h1>
+<body>{header()}<main id="main" class="nf wrap" tabindex="-1"><p class="kicker">404</p><h1>That room doesn’t exist (yet).</h1>
 <p>The page you’re looking for has moved. Head home or go straight to booking.</p>
 <div class="cta-row"><a class="btn btn-pink btn-lg" href="{BOOK}" target="_blank" rel="noopener">Book Your Stay</a><a class="btn btn-ghost-dark btn-lg" href="{BASE}">Back to The Brunch House</a></div></main></body></html>"""
 
@@ -476,6 +576,19 @@ def main():
     shutil.copy(SRC / "site.js", OUT / "site.js")
     (OUT / "index.html").write_text(page_index())
     (OUT / "404.html").write_text(page_404())
+    global NAVBASE
+    NAVBASE = BASE
+    (OUT / "privacy").mkdir(parents=True, exist_ok=True)
+    (OUT / "privacy" / "index.html").write_text(page_legal("privacy"))
+    (OUT / "terms").mkdir(parents=True, exist_ok=True)
+    (OUT / "terms" / "index.html").write_text(page_legal("terms"))
+    # eviivo cookie banner "Learn more" link: /privacy_policy/LargeRoom43302 (with or without trailing slash / index.html)
+    pp = OUT / "privacy_policy"
+    (pp / "LargeRoom43302").mkdir(parents=True, exist_ok=True)
+    (pp / "LargeRoom43302" / "index.html").write_text(page_legal("privacy", canonical_path="privacy/"))
+    (pp / "LargeRoom43302.html").write_text(page_legal("privacy", canonical_path="privacy/"))
+    (pp / "index.html").write_text(redirect_page(BASE + "privacy/", "Privacy Policy"))
+    NAVBASE = BASE
     (OUT / ".nojekyll").write_text("")
     for slug, anchor in REDIRECTS.items():
         p = OUT / slug; p.mkdir(parents=True, exist_ok=True)
@@ -489,7 +602,7 @@ def main():
         (OUT / "llms.txt").write_text(llms_txt())
         (OUT / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            f"<url><loc>{SITE_URL}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n")
+            f"<url><loc>{SITE_URL}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>"f"<url><loc>{SITE_URL}/privacy/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>"f"<url><loc>{SITE_URL}/terms/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url></urlset>\n")
     else:
         (OUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     n = sum(1 for _ in OUT.rglob("*") if _.is_file())

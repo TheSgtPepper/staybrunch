@@ -178,3 +178,25 @@ section{padding:96px 0}
  .lb-p,.lb-n{top:auto!important;bottom:22px;transform:none!important}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* ===== Compliance pass (Dec 23, 2026) ===== */
+/* AA contrast: deeper shade of the brand pink for small pink text on cream/sand */
+.kicker{color:var(--pink2)}
+.brand-sub{color:var(--pink2)}
+.hero .kicker{color:#ffd3ea}
+.amen .kicker{color:#ff8cc8}
+.mbar-wrap{display:contents}
+main:focus{outline:none}
+:where(a,button,summary,[tabindex]):focus-visible{outline:3px solid var(--green);outline-offset:3px;box-shadow:0 0 0 2px #fff}
+.lb button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px var(--pink)}
+.cxl-note{margin-top:18px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.cxl-note strong{color:var(--ink)}
+.cxl-note a{text-decoration:underline;text-underline-offset:2px}
+.ftr-legal a{text-decoration:underline;text-underline-offset:2px}
+.legal{max-width:820px;padding-top:140px;padding-bottom:80px}
+.legal h1{font-size:clamp(40px,5.5vw,68px);color:var(--green);margin-bottom:8px}
+.legal .upd{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:28px}
+.legal h2{font-size:clamp(24px,2.4vw,32px);color:var(--green);margin:36px 0 10px}
+.legal a{color:var(--pink2);text-decoration:underline;text-underline-offset:3px}
+.legal code{font-size:.9em;background:var(--sand);padding:1px 5px;border-radius:4px}
+@media(max-width:760px){.legal{padding-top:110px;padding-bottom:60px}}
